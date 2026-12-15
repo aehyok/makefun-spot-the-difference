@@ -1,134 +1,210 @@
-// Boot and the one loop: input is read every frame, the world advances in fixed 1/60 s steps
-// (several in a slow frame, none in a fast one), and the renderer paints what is there. The game
-// moves between four screens: title, play, paused and game over.
-//
-// ?seed=N fixes the falling pattern. ?shot=start|play|end (with &seed=N) stages that scene
-// instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
-import { BEST_KEY, LIVES, STEP } from './config.js';
-import { createRandom } from './random.js';
-import { createWorld, EVENT_HIT, EVENT_OVER } from './world.js';
-import { ACTION_CONFIRM, ACTION_PAUSE, createInput } from './input.js';
-import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
-import { stageShot } from './shots.js';
+// Boots Twinwick, runs the lamp clock, and routes clicks to either wick.
 
-/** The longest frame the loop catches up on; a longer stall (a hidden tab) is dropped, not replayed. */
-const MAX_FRAME = 0.25;
+import { createWickAudio } from './audio.js';
+import { bindHuntKeys, bindLanternPointer } from './input.js';
+import { differenceUnderPoint } from './markers.js';
+import { paintBothLanterns } from './render.js';
+import { auditTwinwickScenes } from './scenes.js';
+import { readShotQuery } from './shots.js';
+import {
+  applyMissPenalty,
+  confirmHunt,
+  countDifferencesRemaining,
+  createHuntSession,
+  currentScene,
+  finishSceneClear,
+  markDifferenceFound,
+  restartScene,
+  returnToGate,
+  startCampaign,
+  tickSceneClock,
+  togglePause,
+  useHintOnUnfoundDifference,
+} from './session.js';
+import {
+  renderHuntStatus,
+  renderLampClock,
+  renderRemainCounter,
+  renderSceneHeading,
+  renderSceneOverlay,
+  renderScoreCombo,
+} from './hud.js';
 
-const params = new URLSearchParams(window.location.search);
-const shot = params.get('shot');
-const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
-const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() * 4294967296);
+const audio = createWickAudio();
+const session = createHuntSession(readShotQuery(globalThis.location.search));
+let lastFrame = 0;
+let lastPointerAt = 0;
+let phaseSeen = session.phase;
 
-const canvas = document.getElementById('game');
-const status = document.getElementById('status');
-const world = createWorld(createRandom(seed));
-const renderer = createRenderer(canvas);
-
-function readBest() {
-  try {
-    return Number.parseInt(window.localStorage.getItem(BEST_KEY) ?? '0', 10) || 0;
-  } catch {
-    return 0;
-  }
+export function bootTwinwick() {
+  const problems = auditTwinwickScenes();
+  if (problems.length) throw new Error(problems.join('; '));
+  bindLanternPointer(document.querySelector('#left-canvas'), (nx, ny, w, h) => onPanelPointerDown(nx, ny, w, h));
+  bindLanternPointer(document.querySelector('#right-canvas'), (nx, ny, w, h) => onPanelPointerDown(nx, ny, w, h));
+  bindHuntKeys(onHuntKey);
+  document.querySelector('#hint-button').addEventListener('click', () => onHintPressed(performance.now()));
+  document.querySelector('#mute-button').addEventListener('click', () => onMutePressed());
+  publishTwinwickHandle();
+  requestAnimationFrame(frameTwinwick);
 }
 
-function saveBest(value) {
-  try {
-    window.localStorage.setItem(BEST_KEY, String(value));
-  } catch {
-    // Storage can be off (private windows): the best score then lasts this visit only.
+function frameTwinwick(now) {
+  const dt = lastFrame === 0 ? 0 : Math.min(40, now - lastFrame);
+  lastFrame = now;
+  if (!session.frozen) {
+    if (session.phase === 'card' && now >= session.cardUntil) session.phase = 'play';
+    if (session.phase === 'clearing' && now >= session.clearingUntil) finishSceneClear(session);
+    tickSceneClock(session, dt, now);
+    session.paintTime = now / 1000;
   }
+  notePhaseChange();
+  paintHuntFrame(now);
+  syncHuntReadout(now);
+  requestAnimationFrame(frameTwinwick);
 }
 
-function runShot(name) {
-  const scene = stageShot(name, world);
-  let painted = 0;
-  function paint() {
-    renderer.draw(world.state, scene.screen, scene.best);
-    painted += 1;
-    if (painted < 2) requestAnimationFrame(paint);
-    else window.__shotReady = true;
-  }
-  requestAnimationFrame(paint);
+function paintHuntFrame(now) {
+  paintBothLanterns(session, now);
 }
 
-function runGame() {
-  const input = createInput(canvas);
-  let screen = SCREEN_TITLE;
-  let best = readBest();
-  let accumulator = 0;
-  let last = performance.now();
-
-  // Screen readers (and anyone watching the page's text) hear the screen changes and each hit.
-  function announce(message) {
-    status.textContent = message;
-  }
-
-  function startGame() {
-    world.reset();
-    accumulator = 0;
-    screen = SCREEN_PLAY;
-    announce(`Playing. ${LIVES} lives.`);
-  }
-
-  function endGame() {
-    screen = SCREEN_OVER;
-    if (world.state.score > best) {
-      best = world.state.score;
-      saveBest(best);
-    }
-    announce(`Game over. Score ${world.state.score}. Best ${best}.`);
-  }
-
-  function handleActions() {
-    const actions = input.takeActions();
-    if (actions & ACTION_CONFIRM && (screen === SCREEN_TITLE || screen === SCREEN_OVER)) startGame();
-    else if (actions & ACTION_PAUSE && screen === SCREEN_PLAY) {
-      screen = SCREEN_PAUSED;
-      announce('Paused.');
-    } else if (actions & (ACTION_PAUSE | ACTION_CONFIRM) && screen === SCREEN_PAUSED) {
-      screen = SCREEN_PLAY;
-      announce('Playing.');
-    }
-  }
-
-  function step() {
-    if (screen === SCREEN_TITLE) {
-      world.step(STEP, 0, true);
-      return;
-    }
-    const events = world.step(STEP, input.direction(), false);
-    if (events & EVENT_OVER) endGame();
-    else if (events & EVENT_HIT) announce(world.state.lives === 1 ? 'Hit. 1 life left.' : `Hit. ${world.state.lives} lives left.`);
-  }
-
-  function frame(now) {
-    requestAnimationFrame(frame);
-    accumulator += Math.min((now - last) / 1000, MAX_FRAME);
-    last = now;
-    handleActions();
-    if (screen === SCREEN_TITLE || screen === SCREEN_PLAY) {
-      while (accumulator >= STEP && (screen === SCREEN_TITLE || screen === SCREEN_PLAY)) {
-        step();
-        accumulator -= STEP;
-      }
-    } else {
-      accumulator = 0;
-    }
-    renderer.draw(world.state, screen, best);
-  }
-
-  // Leaving the tab pauses a running game rather than letting blocks fall unseen.
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && screen === SCREEN_PLAY) {
-      screen = SCREEN_PAUSED;
-      announce('Paused.');
-    }
+function syncHuntReadout(now) {
+  renderRemainCounter(session);
+  renderLampClock(session, now);
+  renderScoreCombo(session, now);
+  renderSceneHeading(session);
+  renderHuntStatus(session);
+  renderSceneOverlay(session, {
+    confirm() { onConfirmPressed(performance.now()); },
+    restart() { onRestartPressed(performance.now()); },
+    gate() { returnToGate(session); },
   });
-
-  announce('Block Dodger. Press Space or click to start.');
-  requestAnimationFrame(frame);
 }
 
-if (shot) runShot(shot);
-else runGame();
+function onPanelPointerDown(nx, ny, pixelWidth, pixelHeight) {
+  const now = performance.now();
+  if (now - lastPointerAt < 200) return;
+  lastPointerAt = now;
+  audio.unlock();
+  if (session.phase !== 'play') return;
+  wakeFromShot();
+  const diff = differenceUnderPoint(currentScene(session), nx, ny, pixelWidth, pixelHeight);
+  if (!diff) {
+    applyMissPenalty(session, now);
+    audio.playMiss(session);
+    return;
+  }
+  if (session.found.has(diff.id)) {
+    audio.playAlreadyMarked(session);
+    return;
+  }
+  markDifferenceFound(session, diff, now);
+  audio.playFind(session, session.combo);
+}
+
+function onHintPressed(now) {
+  audio.unlock();
+  wakeFromShot();
+  if (useHintOnUnfoundDifference(session, now)) audio.playHint(session);
+}
+
+function onMutePressed() {
+  audio.unlock();
+  session.muted = !session.muted;
+}
+
+function onRestartPressed(now) {
+  audio.unlock();
+  if (session.phase === 'win' || session.phase === 'title') startCampaign(session, now);
+  else restartScene(session, now);
+}
+
+function onMenuPressed() {
+  if (session.phase === 'fail' || session.phase === 'win' || session.phase === 'clear') {
+    returnToGate(session);
+    return;
+  }
+  togglePause(session);
+}
+
+function onConfirmPressed(now) {
+  audio.unlock();
+  wakeFromShot();
+  confirmHunt(session, now);
+}
+
+function onHuntKey(key) {
+  const now = performance.now();
+  if (key === 'h') onHintPressed(now);
+  else if (key === 'm') onMutePressed();
+  else if (key === 'r') onRestartPressed(now);
+  else if (key === 'escape') onMenuPressed();
+  else onConfirmPressed(now);
+}
+
+function wakeFromShot() {
+  if (!session.frozen) return;
+  session.frozen = false;
+  if (session.hintId && session.hintUntil === Number.POSITIVE_INFINITY) {
+    session.hintUntil = performance.now() + 2800;
+  }
+}
+
+function notePhaseChange() {
+  if (session.phase === phaseSeen) return;
+  const previous = phaseSeen;
+  phaseSeen = session.phase;
+  if (session.phase === 'clear' && previous === 'clearing') audio.playSceneClear(session);
+  if (session.phase === 'win') audio.playHuntWon(session);
+}
+
+function publishTwinwickHandle() {
+  globalThis.twinwick = {
+    session,
+    debugState() {
+      const scene = currentScene(session);
+      return {
+        phase: session.phase,
+        scene: scene.title,
+        sceneIndex: session.sceneIndex,
+        remain: countDifferencesRemaining(session),
+        found: session.found.size,
+        total: scene.differences.length,
+        score: session.score,
+        combo: session.combo,
+        hints: session.hintsLeft,
+        remainMs: session.remainMs,
+        hintId: session.hintId,
+        frozen: session.frozen,
+        misses: session.misses,
+      };
+    },
+    unfoundSpots() {
+      return currentScene(session).differences
+        .filter((diff) => !session.found.has(diff.id))
+        .map((diff) => ({ id: diff.id, x: diff.x, y: diff.y }));
+    },
+    clickNormalized(nx, ny) {
+      const canvas = document.querySelector('#left-canvas');
+      const rect = canvas.getBoundingClientRect();
+      onPanelPointerDown(nx, ny, rect.width, rect.height);
+      syncHuntReadout(performance.now());
+    },
+    press(key) {
+      onHuntKey(key);
+      syncHuntReadout(performance.now());
+    },
+    advance(ms) {
+      wakeFromShot();
+      const now = performance.now();
+      tickSceneClock(session, ms, now);
+      if (session.phase === 'card') session.cardUntil = now - 1;
+      if (session.phase === 'clearing') session.clearingUntil = now - 1;
+      if (session.phase === 'card' && now >= session.cardUntil) session.phase = 'play';
+      if (session.phase === 'clearing' && now >= session.clearingUntil) finishSceneClear(session);
+      notePhaseChange();
+      syncHuntReadout(now);
+    },
+  };
+}
+
+bootTwinwick();

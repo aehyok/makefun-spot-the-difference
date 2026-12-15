@@ -1,5 +1,6 @@
 [
-  { "name": "1-start.jpg", "query": "?shot=start&seed=1" },
-  { "name": "2-play.jpg", "query": "?shot=play&seed=1" },
-  { "name": "3-end.jpg", "query": "?shot=end&seed=1" }
+  { "name": "1-cover-market.jpg", "query": "?shot=play&seed=1&level=3&found=3&time=46" },
+  { "name": "2-pier-hunt.jpg", "query": "?shot=play&seed=2&level=1&found=2&time=48" },
+  { "name": "3-glasshouse-hint.jpg", "query": "?shot=play&seed=3&level=2&found=2&time=36&hint=1" },
+  { "name": "4-square-rush.jpg", "query": "?shot=play&seed=4&level=4&found=4&time=9" }
 ]

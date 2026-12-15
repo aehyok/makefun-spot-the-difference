@@ -1,61 +1,32 @@
-// Every tuning number and colour in one place. The playfield is a fixed 1280x720 logical area;
-// the renderer scales it to the window, so no rule below depends on the screen size.
+// Tunables for Twinwick: points, clock pressure, and how a hint feels.
 
-export const FIELD = { width: 1280, height: 720, groundY: 664 };
+export const GAME_TITLE = 'Twinwick';
 
-/** The simulation's fixed step, in seconds: 60 updates a second whatever the display's rate. */
-export const STEP = 1 / 60;
+export const MISS_TIME_PENALTY_MS = 4000;
+export const MISS_SCORE_PENALTY = 25;
+export const HINT_SCORE_COST = 20;
+export const HINT_GLOW_MS = 2800;
+export const CLEAR_LINGER_MS = 760;
+export const CARD_HOLD_MS = 1300;
+export const FIND_BASE_POINTS = 90;
+export const COMBO_STEP_POINTS = 35;
+export const LEVEL_STEP_POINTS = 20;
+export const TIME_BONUS_PER_SECOND = 10;
+export const PERFECT_WICK_BONUS = 250;
+export const HIT_SLOP = 1.08;
 
-export const PLAYER = {
-  width: 72,
-  height: 24,
-  speed: 560,
-  invulnerable: 1.5,
-};
+export function clampNumber(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
 
-export const LIVES = 3;
+export function findPoints(combo, sceneIndex) {
+  return FIND_BASE_POINTS + combo * COMBO_STEP_POINTS + sceneIndex * LEVEL_STEP_POINTS;
+}
 
-export const BLOCK = {
-  minWidth: 40,
-  maxWidth: 110,
-  height: 36,
-  speed: 240,
-  speedPerLevel: 30,
-  speedJitter: 90,
-  interval: 0.55,
-  intervalScale: 0.88,
-  minInterval: 0.14,
-  dodgePoints: 1,
-};
-
-export const COIN = {
-  size: 24,
-  speed: 190,
-  speedPerLevel: 14,
-  interval: 1.4,
-  intervalJitter: 0.8,
-  points: 10,
-};
-
-/** Seconds of play per level, and the last level: speeds and spawn rates stop growing there. */
-export const LEVEL = { seconds: 12, max: 12 };
-
-/** How many falling things can exist at once; the pool is allocated once, at boot. */
-export const POOL_SIZE = 64;
-
-export const PALETTE = {
-  backdrop: '#11141b',
-  sky: '#1b1f2a',
-  ground: '#2a3040',
-  player: '#4fc3f7',
-  block: '#e5534b',
-  coin: '#f2c94c',
-  panel: '#252b38',
-  text: '#eef1f5',
-  muted: '#8b93a3',
-};
-
-export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
-
-/** Where the best score is kept between visits (this browser only). */
-export const BEST_KEY = 'block-dodger.best';
+export function formatLampClock(ms) {
+  const safe = Math.max(0, ms);
+  const totalSeconds = Math.ceil(safe / 1000 - 1e-6);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
