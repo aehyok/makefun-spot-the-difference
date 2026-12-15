@@ -35,7 +35,7 @@ function paintLantern(canvas, session, side, now) {
     ctx.translate(Math.sin(now * 0.085) * 5 * kick, 0);
   }
   paintScenePanel(ctx, w, h, scene, side, time, session.seed || 1);
-  paintGrain(ctx, w, h, decorSeedFor(scene.seed, session.seed || 1) + 17, 80, 0.07);
+  paintGrain(ctx, w, h, decorSeedFor(scene.seed, session.seed || 1) + 17, 150, 0.09);
   paintVignette(ctx, w, h);
   const hintId = hintIsShowing(session, now) ? session.hintId : null;
   paintAllMarkers(ctx, w, h, scene, session, time, now, hintId);

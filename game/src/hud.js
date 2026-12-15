@@ -18,7 +18,7 @@ export function renderRemainCounter(session) {
   }
   const marked = document.querySelector('#marked-count');
   const scene = currentScene(session);
-  const markedText = `${session.found.size} marked`;
+  const markedText = session.found.size === 1 ? '1 found' : `${session.found.size} found`;
   if (marked.textContent !== markedText) marked.textContent = markedText;
   const label = document.querySelector('#remain-label');
   label.textContent = remain === 1 ? 'hidden' : 'hidden';

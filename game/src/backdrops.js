@@ -35,6 +35,14 @@ function paintBunStreet(ctx, w, h, seed) {
     const y = h * (0.08 + rand() * 0.16);
     fillEllipse(ctx, x, y, w * 0.08, h * 0.03, 'rgba(255,255,255,0.35)');
   }
+  ctx.strokeStyle = 'rgba(90, 50, 40, 0.45)';
+  ctx.lineWidth = 1.4;
+  for (const [bx, by] of [[0.14, 0.12], [0.2, 0.09], [0.55, 0.1]]) {
+    ctx.beginPath();
+    ctx.moveTo(w * bx, h * by);
+    ctx.quadraticCurveTo(w * (bx + 0.014), h * (by - 0.014), w * (bx + 0.028), h * by);
+    ctx.stroke();
+  }
   fillPoly(ctx, [
     [w * 0.08, h * 0.4],
     [w * 0.2, h * 0.28],
@@ -89,16 +97,33 @@ function roundWindow(ctx, x, y, w, h) {
 }
 
 function paintSaltglassPier(ctx, w, h, time, seed) {
-  ctx.fillStyle = linearFill(ctx, 0, 0, 0, h * 0.5, [
-    [0, '#f2b07a'],
-    [0.55, '#f6d7b0'],
-    [1, '#d7ecf0'],
+  ctx.fillStyle = linearFill(ctx, 0, 0, 0, h * 0.55, [
+    [0, '#8ec4e0'],
+    [0.45, '#f3d7b4'],
+    [0.78, '#f7e7cf'],
+    [1, '#d5ebe8'],
   ]);
   ctx.fillRect(0, 0, w, h * 0.56);
-  fillCircle(ctx, w * 0.78, h * 0.38, Math.min(w, h) * 0.06, '#fff6df');
-  fillEllipse(ctx, w * 0.18, h * 0.48, w * 0.16, h * 0.05, '#8fb4a4');
-  fillEllipse(ctx, w * 0.4, h * 0.5, w * 0.2, h * 0.04, '#7aa898');
-  fillEllipse(ctx, w * 0.62, h * 0.46, w * 0.12, h * 0.03, 'rgba(255,255,255,0.35)');
+  fillCircle(ctx, w * 0.78, h * 0.22, Math.min(w, h) * 0.055, '#fff6df');
+  fillCircle(ctx, w * 0.78, h * 0.22, Math.min(w, h) * 0.09, 'rgba(255, 236, 190, 0.35)');
+  fillEllipse(ctx, w * 0.22, h * 0.16, w * 0.14, h * 0.035, 'rgba(255,255,255,0.72)');
+  fillEllipse(ctx, w * 0.38, h * 0.12, w * 0.1, h * 0.028, 'rgba(255,255,255,0.55)');
+  fillEllipse(ctx, w * 0.58, h * 0.18, w * 0.16, h * 0.03, 'rgba(255,255,255,0.5)');
+  ctx.strokeStyle = 'rgba(48, 40, 36, 0.5)';
+  ctx.lineWidth = 1.4;
+  for (const [bx, by] of [[0.1, 0.1], [0.15, 0.08], [0.46, 0.09], [0.68, 0.11]]) {
+    ctx.beginPath();
+    ctx.moveTo(w * bx, h * by);
+    ctx.quadraticCurveTo(w * (bx + 0.012), h * (by - 0.012), w * (bx + 0.024), h * by);
+    ctx.stroke();
+  }
+  fillEllipse(ctx, w * 0.18, h * 0.48, w * 0.16, h * 0.05, '#7fa892');
+  fillEllipse(ctx, w * 0.4, h * 0.5, w * 0.2, h * 0.04, '#6e9c8c');
+  fillEllipse(ctx, w * 0.62, h * 0.46, w * 0.18, h * 0.045, '#8fb4a0');
+  ctx.fillStyle = '#d8d2c4';
+  ctx.fillRect(w * 0.55, h * 0.4, w * 0.012, h * 0.08);
+  fillCircle(ctx, w * 0.556, h * 0.395, w * 0.012, '#f2b14a');
+  fillEllipse(ctx, w * 0.62, h * 0.46, w * 0.12, h * 0.03, 'rgba(255,255,255,0.28)');
   fillPoly(ctx, [
     [w * 0.08, h * 0.5],
     [w * 0.14, h * 0.4],
@@ -110,6 +135,12 @@ function paintSaltglassPier(ctx, w, h, time, seed) {
     [w * 1.0, h * 0.5],
   ], '#e7e2d4', 0);
   paintWaterBands(ctx, 0, h * 0.52, w, h * 0.2, time, '#5f9eaa', '#1d4e5c');
+  ctx.fillStyle = 'rgba(255, 236, 200, 0.32)';
+  ctx.beginPath();
+  ctx.ellipse(w * 0.86, h * 0.58, w * 0.045, h * 0.012, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 248, 230, 0.4)';
+  ctx.fillRect(w * 0.84, h * 0.575, w * 0.04, h * 0.004);
   paintWoodPlanks(ctx, 0, h * 0.68, w, h * 0.32, '#a87848', seed + 4, true);
   ctx.fillStyle = '#6b4a2c';
   for (const x of [0.12, 0.4, 0.58, 0.88]) {
@@ -179,21 +210,51 @@ function paintGlasshouse(ctx, w, h, seed) {
   ctx.fillRect(w * 0.1, h * 0.46, w * 0.8, h * 0.012);
   ctx.fillRect(w * 0.1, h * 0.64, w * 0.8, h * 0.012);
   const speck = mulberry32(seed + 21);
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  for (let i = 0; i < 40; i++) {
+  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  for (let i = 0; i < 48; i++) {
     ctx.fillRect(w * (0.1 + speck() * 0.8), h * (0.12 + speck() * 0.7), 2, 2);
   }
+  ctx.strokeStyle = '#3d6a40';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.1, h * 0.2);
+  ctx.quadraticCurveTo(w * 0.16, h * 0.42, w * 0.1, h * 0.7);
+  ctx.moveTo(w * 0.9, h * 0.18);
+  ctx.quadraticCurveTo(w * 0.82, h * 0.4, w * 0.91, h * 0.68);
+  ctx.stroke();
+  ctx.fillStyle = '#4d8a4a';
+  for (let i = 0; i < 7; i++) {
+    fillEllipse(ctx, w * (0.1 + (i % 3) * 0.015), h * (0.24 + i * 0.06), w * 0.02, h * 0.012, '#3f7a40');
+    fillEllipse(ctx, w * (0.9 - (i % 3) * 0.012), h * (0.22 + i * 0.06), w * 0.018, h * 0.011, '#4d8a4a');
+  }
+  ctx.save();
+  ctx.globalAlpha = 0.18;
+  ctx.fillStyle = '#fff6d2';
+  ctx.beginPath();
+  ctx.moveTo(w * 0.5, h * 0.02);
+  ctx.lineTo(w * 0.34, h * 0.78);
+  ctx.lineTo(w * 0.66, h * 0.78);
+  ctx.fill();
+  ctx.restore();
 }
 
 function paintTwoWickMarket(ctx, w, h, time, seed) {
   const rand = mulberry32(seed);
   ctx.fillStyle = linearFill(ctx, 0, 0, 0, h, [
-    [0, '#16122e'],
-    [0.42, '#4a2740'],
-    [0.62, '#c4623e'],
-    [1, '#2a1a16'],
+    [0, '#0c1022'],
+    [0.32, '#241834'],
+    [0.52, '#8a3a32'],
+    [0.7, '#1a1214'],
+    [1, '#120e0c'],
   ]);
   ctx.fillRect(0, 0, w, h);
+  const moon = ctx.createRadialGradient(w * 0.2, h * 0.16, 6, w * 0.2, h * 0.16, Math.min(w, h) * 0.18);
+  moon.addColorStop(0, 'rgba(255, 244, 214, 0.45)');
+  moon.addColorStop(1, 'rgba(255, 244, 214, 0)');
+  ctx.fillStyle = moon;
+  ctx.beginPath();
+  ctx.arc(w * 0.2, h * 0.16, Math.min(w, h) * 0.18, 0, Math.PI * 2);
+  ctx.fill();
   fillCircle(ctx, w * 0.2, h * 0.16, Math.min(w, h) * 0.07, '#f6edd4');
   fillCircle(ctx, w * 0.2, h * 0.16, Math.min(w, h) * 0.045, '#fff8e8');
   fillCircle(ctx, w * 0.3, h * 0.2, Math.min(w, h) * 0.028, '#f0c9a0');
@@ -219,10 +280,19 @@ function paintTwoWickMarket(ctx, w, h, time, seed) {
     const x = w * (0.03 + i * 0.2);
     ctx.fillStyle = i % 2 === 0 ? '#3a2420' : '#4a2c24';
     ctx.fillRect(x, h * 0.52, w * 0.16, h * 0.16);
-    ctx.fillStyle = '#f0b56a';
+    ctx.fillStyle = i === 2 ? '#f2c56a' : '#f0b56a';
     ctx.fillRect(x + w * 0.03, h * 0.56, w * 0.03, h * 0.035);
     ctx.fillRect(x + w * 0.09, h * 0.56, w * 0.03, h * 0.035);
+    ctx.strokeStyle = 'rgba(40, 18, 10, 0.55)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + w * 0.03, h * 0.56, w * 0.03, h * 0.035);
+    ctx.strokeRect(x + w * 0.09, h * 0.56, w * 0.03, h * 0.035);
   }
+  ctx.fillStyle = '#1a100e';
+  ctx.fillRect(w * 0.1, h * 0.48, w * 0.018, h * 0.05);
+  ctx.fillRect(w * 0.5, h * 0.46, w * 0.016, h * 0.05);
+  fillEllipse(ctx, w * 0.11, h * 0.46, w * 0.022, h * 0.01, 'rgba(226, 214, 204, 0.28)');
+  fillEllipse(ctx, w * 0.508, h * 0.44, w * 0.026, h * 0.012, 'rgba(226, 214, 204, 0.22)');
   paintCobbleField(ctx, 0, h * 0.7, w, h * 0.3, '#3a2a24', seed + 11);
   for (const pool of [0.28, 0.7]) {
     const glow = ctx.createRadialGradient(w * pool, h * 0.78, 8, w * pool, h * 0.78, w * 0.16);
@@ -252,6 +322,10 @@ function paintBellcourt(ctx, w, h, seed) {
     [1, '#c8b49a'],
   ]);
   ctx.fillRect(0, 0, w, h);
+  fillCircle(ctx, w * 0.74, h * 0.4, Math.min(w, h) * 0.055, '#ffd7a8');
+  fillCircle(ctx, w * 0.74, h * 0.4, Math.min(w, h) * 0.1, 'rgba(255, 170, 110, 0.28)');
+  fillEllipse(ctx, w * 0.16, h * 0.14, w * 0.11, h * 0.026, 'rgba(255, 220, 190, 0.38)');
+  fillEllipse(ctx, w * 0.42, h * 0.1, w * 0.13, h * 0.022, 'rgba(70, 54, 78, 0.28)');
   ctx.fillStyle = '#1c2433';
   ctx.fillRect(0, h * 0.46, w, h * 0.08);
   for (let i = 0; i < 6; i++) {

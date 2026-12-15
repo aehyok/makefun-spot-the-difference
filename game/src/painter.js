@@ -78,11 +78,22 @@ export function radialFill(ctx, x, y, r0, r1, stops) {
   return gradient;
 }
 
+const AIRBORNE = new Set([
+  'lantern', 'bird', 'butterfly', 'pennant', 'banner', 'hanging', 'steam',
+  'crack', 'tag', 'flock', 'bunting', 'windowlight', 'clock', 'signboard', 'net', 'reflect',
+]);
+
 export function withProp(view, prop, draw) {
   const { ctx, w, h } = view;
   const s = (prop.s ?? 1) * Math.min(w, h);
   ctx.save();
   ctx.translate(prop.x * w, prop.y * h);
+  if (!prop.noshadow && !AIRBORNE.has(prop.kind)) {
+    ctx.fillStyle = 'rgba(28, 16, 10, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(s * 0.01, s * 0.05, s * 0.055, s * 0.016, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.rotate(prop.rot ?? 0);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
@@ -173,6 +184,16 @@ export function paintWoodPlanks(ctx, x, y, w, h, base, seed, horizontal) {
       ctx.stroke();
     }
   }
+  ctx.strokeStyle = 'rgba(92, 58, 28, 0.22)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 22; i++) {
+    const gx = x + rand() * w;
+    const gy = y + rand() * h;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy);
+    ctx.lineTo(gx + (horizontal ? 10 + rand() * 16 : 2), gy + (horizontal ? 0.4 : 8 + rand() * 10));
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -198,6 +219,13 @@ export function paintWaterBands(ctx, x, y, w, h, time, top, bottom) {
     ctx.strokeStyle = `rgba(255, 244, 220, ${0.08 + (i % 2) * 0.06})`;
     ctx.lineWidth = 2;
     ctx.stroke();
+  }
+  for (let i = 0; i < 9; i++) {
+    const gx = x + ((i * 83) % Math.max(1, w));
+    const gy = y + 6 + ((i * 47) % Math.max(1, h - 10));
+    const spark = 0.18 + Math.sin(time * 2.2 + i) * 0.12;
+    ctx.fillStyle = `rgba(255, 255, 255, ${spark})`;
+    ctx.fillRect(gx, gy, 2, 2);
   }
   ctx.restore();
 }

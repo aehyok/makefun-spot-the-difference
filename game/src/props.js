@@ -54,6 +54,7 @@ const DRAW = {
   buoy: drawBuoy,
   bunting: drawBunting,
   shelf: drawShelf,
+  reflect: drawReflect,
 };
 
 export function drawProp(view, prop) {
@@ -163,6 +164,15 @@ function drawCat(ctx, s, prop) {
   ], body, 1);
   fillCircle(ctx, s * 0.04, -s * 0.03, s * 0.004, '#f3e2c0');
   fillCircle(ctx, s * 0.062, -s * 0.03, s * 0.004, '#f3e2c0');
+  fillCircle(ctx, s * 0.05, -s * 0.02, s * 0.003, '#e7a090');
+  ctx.strokeStyle = 'rgba(243, 226, 192, 0.8)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(s * 0.07, -s * 0.028);
+  ctx.lineTo(s * 0.1, -s * 0.034);
+  ctx.moveTo(s * 0.07, -s * 0.02);
+  ctx.lineTo(s * 0.1, -s * 0.016);
+  ctx.stroke();
   if (prop.collar && prop.collar !== 'none') {
     ctx.strokeStyle = prop.collar;
     ctx.lineWidth = Math.max(3, s * 0.016);
@@ -242,12 +252,13 @@ function drawLantern(ctx, s, prop, time) {
     [s * 0.014, -s * 0.034],
     [-s * 0.014, -s * 0.034],
   ], '#3a2c22', 1);
-  const glow = ctx.createRadialGradient(0, 0, 1, 0, 0, s * 0.06);
-  glow.addColorStop(0, `rgba(255, 220, 140, ${0.55 * flicker})`);
-  glow.addColorStop(1, 'rgba(255, 180, 60, 0)');
+  const glow = ctx.createRadialGradient(0, 0, s * 0.008, 0, 0, s * 0.09);
+  glow.addColorStop(0, `rgba(255, 232, 170, ${0.72 * flicker})`);
+  glow.addColorStop(0.42, `rgba(255, 176, 70, ${0.28 * flicker})`);
+  glow.addColorStop(1, 'rgba(255, 150, 40, 0)');
   ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.arc(0, 0, s * 0.055, 0, Math.PI * 2);
+  ctx.arc(0, 0, s * 0.09, 0, Math.PI * 2);
   ctx.fill();
   fillRoundRect(ctx, -s * 0.016, -s * 0.03, s * 0.032, s * 0.046, 3, glass);
   strokeRoundSafe(ctx, -s * 0.016, -s * 0.03, s * 0.032, s * 0.046);
@@ -471,6 +482,10 @@ function drawStall(ctx, s, prop) {
     fillCircle(ctx, -s * 0.09 + i * s * 0.045, s * 0.038, s * 0.012, i % 2 === 0 ? wares : '#e2b06a');
     fillCircle(ctx, -s * 0.094 + i * s * 0.045, s * 0.034, s * 0.004, 'rgba(255,255,255,0.4)');
   }
+  if (prop.bundle) {
+    fillCircle(ctx, 0, s * 0.042, s * 0.02, prop.bundle);
+    fillCircle(ctx, -s * 0.006, s * 0.036, s * 0.006, 'rgba(255,255,255,0.55)');
+  }
 }
 
 function drawBanner(ctx, s, prop) {
@@ -506,6 +521,13 @@ function drawVendor(ctx, s, prop) {
   fillEllipse(ctx, 0, s * 0.08, s * 0.05, s * 0.014, 'rgba(20,10,6,0.28)');
   fillRoundRect(ctx, -s * 0.03, -s * 0.01, s * 0.06, s * 0.09, 8, prop.coat || '#2c3a44');
   fillCircle(ctx, 0, -s * 0.045, s * 0.026, '#e6c2a4');
+  fillCircle(ctx, -s * 0.01, -s * 0.046, s * 0.003, '#2a2118');
+  fillCircle(ctx, s * 0.01, -s * 0.046, s * 0.003, '#2a2118');
+  ctx.strokeStyle = '#a06858';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.arc(0, -s * 0.04, s * 0.008, 0.25, Math.PI - 0.25);
+  ctx.stroke();
   fillEllipse(ctx, 0, -s * 0.06, s * 0.028, s * 0.016, prop.hat || '#2a2118');
   ctx.fillStyle = scarf;
   ctx.beginPath();
@@ -632,6 +654,10 @@ function drawFountain(ctx, s, prop, time) {
   fillEllipse(ctx, 0, s * 0.04, s * 0.1, s * 0.028, prop.rim || '#d8c4a0');
   strokeEllipse(ctx, 0, s * 0.04, s * 0.1, s * 0.028, 1.6, '#5a4632');
   fillEllipse(ctx, 0, s * 0.03, s * 0.07, s * 0.018, '#3d7e8a');
+  if (prop.jewel) {
+    fillCircle(ctx, 0, s * 0.03, s * 0.014, prop.jewel);
+    fillCircle(ctx, -s * 0.004, s * 0.026, s * 0.004, 'rgba(255,255,255,0.7)');
+  }
   const jets = 5;
   for (let i = 0; i < jets; i++) {
     const x = (i - (jets - 1) / 2) * s * 0.02;
@@ -854,4 +880,17 @@ function drawShelf(ctx, s) {
   ctx.fillRect(-s * 0.02, s * 0.03, s * 0.16, s * 0.012);
   ctx.fillStyle = 'rgba(40,24,12,0.2)';
   ctx.fillRect(-s * 0.02, -s * 0.008, s * 0.16, s * 0.008);
+}
+
+function drawReflect(ctx, s, prop) {
+  ctx.fillStyle = prop.tint || 'rgba(214, 232, 236, 0.72)';
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.05, -s * 0.004);
+  ctx.lineTo(s * 0.05, -s * 0.004);
+  ctx.lineTo(s * 0.032, s * 0.016);
+  ctx.lineTo(-s * 0.032, s * 0.016);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 248, 226, 0.8)';
+  ctx.fillRect(-s * 0.026, -s * 0.001, s * 0.04, s * 0.004);
 }
