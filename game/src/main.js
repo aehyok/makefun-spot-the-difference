@@ -89,7 +89,7 @@ function onPanelPointerDown(nx, ny, pixelWidth, pixelHeight) {
   wakeFromShot();
   const diff = differenceUnderPoint(currentScene(session), nx, ny, pixelWidth, pixelHeight);
   if (!diff) {
-    applyMissPenalty(session, now);
+    applyMissPenalty(session, now, nx, ny);
     audio.playMiss(session);
     return;
   }
@@ -177,6 +177,15 @@ function publishTwinwickHandle() {
         frozen: session.frozen,
         misses: session.misses,
       };
+    },
+    spots() {
+      return currentScene(session).differences.map((diff) => ({
+        id: diff.id,
+        x: diff.x,
+        y: diff.y,
+        r: diff.r,
+        found: session.found.has(diff.id),
+      }));
     },
     unfoundSpots() {
       return currentScene(session).differences

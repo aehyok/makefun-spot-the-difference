@@ -48,6 +48,12 @@ const DRAW = {
   doormat: drawDoormat,
   kettle: drawKettle,
   windowlight: drawWindowLight,
+  fruit: drawFruit,
+  barrel: drawBarrel,
+  net: drawNet,
+  buoy: drawBuoy,
+  bunting: drawBunting,
+  shelf: drawShelf,
 };
 
 export function drawProp(view, prop) {
@@ -58,8 +64,8 @@ export function drawProp(view, prop) {
 
 function drawAwning(ctx, s, prop) {
   const stripe = prop.stripe || '#d4654a';
-  const clothW = s * 0.34;
-  const clothH = s * 0.07;
+  const clothW = s * 0.2;
+  const clothH = s * 0.055;
   const bands = 6;
   for (let i = 0; i < bands; i++) {
     ctx.fillStyle = i % 2 === 0 ? stripe : '#f4e2c4';
@@ -98,12 +104,13 @@ function drawPot(ctx, s, prop) {
   const bloom = prop.bloom || '#d4607a';
   const pattern = prop.pattern || 'plain';
   fillEllipse(ctx, 0, s * 0.04, s * 0.05, s * 0.014, 'rgba(40,24,12,0.22)');
+  const clay = prop.clay || '#c46a45';
   fillPoly(ctx, [
-    [-s * 0.03, s * 0.02],
-    [s * 0.03, s * 0.02],
-    [s * 0.024, s * 0.055],
-    [-s * 0.024, s * 0.055],
-  ], '#c46a45', Math.max(1.3, s * 0.004));
+    [-s * 0.034, s * 0.018],
+    [s * 0.034, s * 0.018],
+    [s * 0.026, s * 0.058],
+    [-s * 0.026, s * 0.058],
+  ], clay, Math.max(1.3, s * 0.004));
   if (pattern === 'stripes') {
     ctx.strokeStyle = '#f2d2b0';
     ctx.lineWidth = 1.5;
@@ -158,7 +165,7 @@ function drawCat(ctx, s, prop) {
   fillCircle(ctx, s * 0.062, -s * 0.03, s * 0.004, '#f3e2c0');
   if (prop.collar && prop.collar !== 'none') {
     ctx.strokeStyle = prop.collar;
-    ctx.lineWidth = Math.max(2, s * 0.01);
+    ctx.lineWidth = Math.max(3, s * 0.016);
     ctx.beginPath();
     ctx.arc(s * 0.05, -s * 0.016, s * 0.02, 0.15, Math.PI - 0.15);
     ctx.stroke();
@@ -187,7 +194,7 @@ function drawBicycle(ctx, s, prop) {
   ctx.lineTo(s * 0.055, y - s * 0.055);
   ctx.stroke();
   if (prop.bell !== false) {
-    fillCircle(ctx, s * 0.05, y - s * 0.058, s * 0.01, '#f0c14a');
+    fillCircle(ctx, s * 0.05, y - s * 0.058, s * 0.01, prop.bellTint || '#f0c14a');
     strokeEllipse(ctx, s * 0.05, y - s * 0.058, s * 0.01, s * 0.01, 1.2, '#2a2118');
   }
   fillEllipse(ctx, -s * 0.01, y - s * 0.02, s * 0.02, s * 0.012, '#d4654a');
@@ -199,7 +206,7 @@ function drawSignboard(ctx, s, prop) {
   fillRoundRect(ctx, -w / 2, -h / 2, w, h, 4, prop.board || '#6b3a2c');
   strokeRoundSafe(ctx, -w / 2, -h / 2, w, h);
   ctx.fillStyle = prop.ink || '#f6ead6';
-  ctx.font = `700 ${Math.max(11, s * 0.032)}px Georgia, serif`;
+  ctx.font = `700 ${Math.max(13, s * 0.04)}px Georgia, serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(prop.label || 'HEARTH', 0, 1);
@@ -271,10 +278,17 @@ function drawCrate(ctx, s, prop) {
   ctx.moveTo(0, -h / 2);
   ctx.lineTo(0, h / 2);
   ctx.stroke();
+  if (prop.mark) {
+    ctx.fillStyle = '#f6ead6';
+    ctx.font = `700 ${Math.max(9, s * 0.02)}px Georgia, serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(prop.mark, 0, 1);
+  }
 }
 
-function drawRope(ctx, s) {
-  ctx.strokeStyle = '#c2a06a';
+function drawRope(ctx, s, prop) {
+  ctx.strokeStyle = prop.tint || '#c2a06a';
   ctx.lineWidth = Math.max(3, s * 0.014);
   for (let i = 0; i < 3; i++) {
     ctx.beginPath();
@@ -325,10 +339,10 @@ function drawBoat(ctx, s, prop, time) {
   ], hull, Math.max(1.4, s * 0.004));
   if (prop.stripe) {
     ctx.strokeStyle = '#f6ead6';
-    ctx.lineWidth = Math.max(2, s * 0.008);
+    ctx.lineWidth = Math.max(3, s * 0.012);
     ctx.beginPath();
-    ctx.moveTo(-s * 0.08, s * 0.02);
-    ctx.lineTo(s * 0.08, s * 0.02);
+    ctx.moveTo(-s * 0.045, s * 0.02);
+    ctx.lineTo(s * 0.045, s * 0.02);
     ctx.stroke();
   }
   fillRoundRect(ctx, -s * 0.03, -s * 0.03, s * 0.05, s * 0.032, 2, '#f0d2a8');
@@ -357,9 +371,9 @@ function drawBoat(ctx, s, prop, time) {
 function drawPennant(ctx, s, prop, time) {
   const flutter = Math.sin(time * 3.2) * s * 0.01;
   fillPoly(ctx, [
-    [0, -s * 0.02],
-    [s * 0.07 + flutter, s * 0.01],
-    [0, s * 0.035],
+    [-s * 0.015, -s * 0.03],
+    [s * 0.05 + flutter, 0],
+    [-s * 0.015, s * 0.032],
   ], prop.flag || '#e23b3b', 1.4);
 }
 
@@ -388,10 +402,10 @@ function drawCan(ctx, s) {
   ctx.strokeStyle = '#21484e';
   ctx.lineWidth = Math.max(3, s * 0.012);
   ctx.beginPath();
-  ctx.moveTo(s * 0.03, -s * 0.008);
-  ctx.quadraticCurveTo(s * 0.09, -s * 0.05, s * 0.1, -s * 0.08);
+  ctx.moveTo(s * 0.02, 0);
+  ctx.quadraticCurveTo(s * 0.05, -s * 0.028, s * 0.055, -s * 0.04);
   ctx.stroke();
-  fillCircle(ctx, s * 0.1, -s * 0.084, s * 0.014, '#2a6a72');
+  fillCircle(ctx, s * 0.055, -s * 0.042, s * 0.012, '#2a6a72');
   ctx.beginPath();
   ctx.arc(-s * 0.038, s * 0.004, s * 0.024, Math.PI * 0.45, Math.PI * 1.55);
   ctx.stroke();
@@ -452,6 +466,11 @@ function drawStall(ctx, s, prop) {
   ctx.strokeRect(-roofW / 2, -s * 0.1, roofW, roofH);
   fillRoundRect(ctx, -s * 0.13, s * 0.02, s * 0.26, s * 0.045, 3, '#e6c49a');
   strokeRoundSafe(ctx, -s * 0.13, s * 0.02, s * 0.26, s * 0.045);
+  const wares = prop.wares || '#c4503a';
+  for (let i = 0; i < 5; i++) {
+    fillCircle(ctx, -s * 0.09 + i * s * 0.045, s * 0.038, s * 0.012, i % 2 === 0 ? wares : '#e2b06a');
+    fillCircle(ctx, -s * 0.094 + i * s * 0.045, s * 0.034, s * 0.004, 'rgba(255,255,255,0.4)');
+  }
 }
 
 function drawBanner(ctx, s, prop) {
@@ -490,9 +509,10 @@ function drawVendor(ctx, s, prop) {
   fillEllipse(ctx, 0, -s * 0.06, s * 0.028, s * 0.016, prop.hat || '#2a2118');
   ctx.fillStyle = scarf;
   ctx.beginPath();
-  ctx.moveTo(-s * 0.02, -s * 0.02);
-  ctx.quadraticCurveTo(0, s * 0.02, s * 0.028, s * 0.01);
-  ctx.lineTo(s * 0.01, -s * 0.01);
+  ctx.moveTo(-s * 0.03, -s * 0.02);
+  ctx.quadraticCurveTo(0, s * 0.045, s * 0.042, s * 0.02);
+  ctx.lineTo(s * 0.02, -s * 0.028);
+  ctx.closePath();
   ctx.fill();
   ctx.strokeStyle = 'rgba(32,22,14,0.7)';
   ctx.lineWidth = 1.3;
@@ -609,7 +629,7 @@ function drawHand(ctx, s, turn, length, width) {
 
 function drawFountain(ctx, s, prop, time) {
   const spray = prop.spray ?? 1;
-  fillEllipse(ctx, 0, s * 0.04, s * 0.1, s * 0.028, '#d8c4a0');
+  fillEllipse(ctx, 0, s * 0.04, s * 0.1, s * 0.028, prop.rim || '#d8c4a0');
   strokeEllipse(ctx, 0, s * 0.04, s * 0.1, s * 0.028, 1.6, '#5a4632');
   fillEllipse(ctx, 0, s * 0.03, s * 0.07, s * 0.018, '#3d7e8a');
   const jets = 5;
@@ -652,15 +672,22 @@ function drawTree(ctx, s, prop) {
   fillEllipse(ctx, 0, -s * 0.02 * crown, s * 0.08 * crown, s * 0.06 * crown, '#2f6a40');
   fillEllipse(ctx, -s * 0.04, s * 0.005, s * 0.05, s * 0.04, '#3d7a48');
   fillEllipse(ctx, s * 0.045, 0, s * 0.05, s * 0.038, '#347244');
+  if (prop.fruit) {
+    fillCircle(ctx, -s * 0.032, -s * 0.028, s * 0.018, prop.fruit);
+    fillCircle(ctx, -s * 0.014, -s * 0.04, s * 0.014, prop.fruit);
+    fillCircle(ctx, -s * 0.044, -s * 0.018, s * 0.013, prop.fruit);
+    fillCircle(ctx, -s * 0.036, -s * 0.034, s * 0.005, 'rgba(255,255,255,0.5)');
+  }
 }
 
 function drawFlock(ctx, s, prop, time) {
-  const count = prop.count ?? 1;
+  const count = prop.count ?? 3;
+  const wing = prop.wing || '#b7c0c8';
   for (let i = 0; i < count; i++) {
-    const x = (i - (count - 1) / 2) * s * 0.04;
+    const x = (i - (count - 1) / 2) * s * 0.045;
     ctx.save();
-    ctx.translate(x, i % 2 === 0 ? 0 : s * 0.01);
-    drawBird(ctx, s * 0.7, { tint: '#d9dde2', wing: '#b7c0c8', face: i % 2 === 0 ? 1 : -1, x: i }, time);
+    ctx.translate(x, i % 2 === 0 ? 0 : s * 0.012);
+    drawBird(ctx, s * 0.75, { tint: prop.tint || '#e4e8ee', wing, face: prop.face || (i % 2 === 0 ? 1 : -1), x: i }, time);
     ctx.restore();
   }
 }
@@ -688,14 +715,9 @@ function drawLamppost(ctx, s, prop, time) {
 
 function drawFlowers(ctx, s, prop) {
   fillEllipse(ctx, 0, s * 0.01, s * 0.08, s * 0.03, '#4a6a32');
-  if (prop.pattern === 'plain') {
-    fillEllipse(ctx, 0, s * 0.012, s * 0.07, s * 0.02, '#6a5b48');
-    fillCircle(ctx, -s * 0.03, s * 0.012, s * 0.006, '#8a7860');
-    fillCircle(ctx, s * 0.02, s * 0.016, s * 0.005, '#8a7860');
-    fillCircle(ctx, 0, s * 0.008, s * 0.004, '#a08a70');
-    return;
-  }
-  const colors = ['#d4607a', '#f0c14a', '#f4f0e6', '#c4503a'];
+  const colors = prop.pattern === 'white'
+    ? ['#f7f3ea', '#fffaf2', '#e7dcc8', '#f4f0e6']
+    : ['#d4607a', '#f0c14a', '#f4f0e6', '#c4503a'];
   for (let i = 0; i < 7; i++) {
     const x = (i - 3) * s * 0.02;
     const y = (i % 2) * s * 0.01;
@@ -726,8 +748,8 @@ function drawDoormat(ctx, s) {
   ctx.strokeRect(-s * 0.04, -s * 0.012, s * 0.08, s * 0.024);
 }
 
-function drawKettle(ctx, s) {
-  fillEllipse(ctx, 0, s * 0.01, s * 0.03, s * 0.02, '#3a3e44');
+function drawKettle(ctx, s, prop) {
+  fillEllipse(ctx, 0, s * 0.01, s * 0.03, s * 0.02, prop.body || '#3a3e44');
   strokeEllipse(ctx, 0, s * 0.01, s * 0.03, s * 0.02, 1.4, '#1c2024');
   ctx.strokeStyle = '#2a2118';
   ctx.lineWidth = 2;
@@ -740,7 +762,8 @@ function drawKettle(ctx, s) {
 
 function drawWindowLight(ctx, s, prop) {
   const lit = prop.lit !== false;
-  fillRoundRect(ctx, -s * 0.02, -s * 0.028, s * 0.04, s * 0.056, 2, lit ? '#f2c56a' : '#2a3344');
+  const glow = prop.glow || (lit ? '#f2c56a' : '#2a3344');
+  fillRoundRect(ctx, -s * 0.02, -s * 0.028, s * 0.04, s * 0.056, 2, glow);
   ctx.strokeStyle = '#1c140e';
   ctx.lineWidth = 2;
   ctx.strokeRect(-s * 0.02, -s * 0.028, s * 0.04, s * 0.056);
@@ -750,4 +773,85 @@ function drawWindowLight(ctx, s, prop) {
   ctx.moveTo(-s * 0.02, 0);
   ctx.lineTo(s * 0.02, 0);
   ctx.stroke();
+}
+
+function drawFruit(ctx, s, prop) {
+  const tint = prop.tint || '#c4503a';
+  fillEllipse(ctx, 0, s * 0.02, s * 0.055, s * 0.016, 'rgba(40,20,10,0.22)');
+  const spots = [[-0.022, 0.004], [0.018, 0.008], [0, -0.016], [0.02, -0.01], [-0.008, 0.012]];
+  for (const [x, y] of spots) {
+    fillCircle(ctx, s * x, s * y, s * 0.016, tint);
+    fillCircle(ctx, s * x - s * 0.005, s * y - s * 0.005, s * 0.004, 'rgba(255,255,255,0.4)');
+  }
+}
+
+function drawBarrel(ctx, s, prop) {
+  const shade = prop.shade || '#8c5a32';
+  fillEllipse(ctx, 0, s * 0.03, s * 0.04, s * 0.014, 'rgba(30,16,8,0.25)');
+  fillEllipse(ctx, 0, -s * 0.02, s * 0.032, s * 0.014, '#c48a4a');
+  fillRoundRect(ctx, -s * 0.032, -s * 0.02, s * 0.064, s * 0.05, 4, shade);
+  ctx.strokeStyle = '#5a3218';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.032, -s * 0.004);
+  ctx.lineTo(s * 0.032, -s * 0.004);
+  ctx.moveTo(-s * 0.032, s * 0.016);
+  ctx.lineTo(s * 0.032, s * 0.016);
+  ctx.stroke();
+}
+
+function drawNet(ctx, s) {
+  ctx.strokeStyle = 'rgba(214, 196, 160, 0.85)';
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 5; i++) {
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.06, -s * 0.04 + i * s * 0.018);
+    ctx.quadraticCurveTo(0, -s * 0.01 + i * s * 0.02, s * 0.07, -s * 0.03 + i * s * 0.016);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.04 + i * s * 0.03, -s * 0.05);
+    ctx.quadraticCurveTo(-s * 0.02 + i * s * 0.028, 0, -s * 0.03 + i * s * 0.03, s * 0.04);
+    ctx.stroke();
+  }
+}
+
+function drawBuoy(ctx, s, prop) {
+  const tint = prop.tint || '#d64545';
+  fillEllipse(ctx, 0, s * 0.03, s * 0.03, s * 0.01, 'rgba(20,30,40,0.25)');
+  fillCircle(ctx, 0, 0, s * 0.028, tint);
+  ctx.fillStyle = '#f6ead6';
+  ctx.fillRect(-s * 0.028, -s * 0.006, s * 0.056, s * 0.012);
+  strokeEllipse(ctx, 0, 0, s * 0.028, s * 0.028, 1.4, '#2a2118');
+}
+
+function drawBunting(ctx, s, prop) {
+  const tint = prop.tint || '#c4503a';
+  ctx.strokeStyle = '#3a2a1c';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.12, -s * 0.02);
+  ctx.lineTo(s * 0.12, s * 0.01);
+  ctx.stroke();
+  for (let i = 0; i < 5; i++) {
+    const x = -s * 0.09 + i * s * 0.045;
+    const y = -s * 0.014 + i * s * 0.006;
+    fillPoly(ctx, [
+      [x - s * 0.012, y],
+      [x + s * 0.012, y],
+      [x, y + s * 0.028],
+    ], i % 2 === 0 ? tint : '#f4e2c4', 1);
+  }
+}
+
+function drawShelf(ctx, s) {
+  ctx.fillStyle = '#6b442c';
+  ctx.fillRect(-s * 0.012, -s * 0.02, s * 0.014, s * 0.08);
+  ctx.fillRect(s * 0.1, -s * 0.02, s * 0.014, s * 0.08);
+  ctx.fillStyle = '#a87848';
+  ctx.fillRect(-s * 0.02, -s * 0.02, s * 0.16, s * 0.012);
+  ctx.fillRect(-s * 0.02, s * 0.03, s * 0.16, s * 0.012);
+  ctx.fillStyle = 'rgba(40,24,12,0.2)';
+  ctx.fillRect(-s * 0.02, -s * 0.008, s * 0.16, s * 0.008);
 }

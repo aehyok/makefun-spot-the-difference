@@ -29,9 +29,15 @@ function paintLantern(canvas, session, side, now) {
   const ctx = canvas.getContext('2d');
   const scene = currentScene(session);
   const time = session.paintTime || 0;
+  ctx.save();
+  if (!session.frozen && now < session.missUntil) {
+    const kick = (session.missUntil - now) / 420;
+    ctx.translate(Math.sin(now * 0.085) * 5 * kick, 0);
+  }
   paintScenePanel(ctx, w, h, scene, side, time, session.seed || 1);
   paintGrain(ctx, w, h, decorSeedFor(scene.seed, session.seed || 1) + 17, 80, 0.07);
   paintVignette(ctx, w, h);
   const hintId = hintIsShowing(session, now) ? session.hintId : null;
-  paintAllMarkers(ctx, w, h, scene, session.found, hintId, time);
+  paintAllMarkers(ctx, w, h, scene, session, time, now, hintId);
+  ctx.restore();
 }

@@ -53,6 +53,22 @@ function paintBunStreet(ctx, w, h, seed) {
   ctx.fillRect(w * 0.45, h * 0.54, w * 0.05, h * 0.08);
   ctx.fillStyle = '#2a1c18';
   roundWindow(ctx, w * 0.62, h * 0.52, w * 0.16, h * 0.16);
+  ctx.fillStyle = '#8a5a3c';
+  ctx.fillRect(w * 0.62, h * 0.68, w * 0.16, h * 0.025);
+  for (let i = 0; i < 4; i++) {
+    fillCircle(ctx, w * (0.65 + i * 0.035), h * 0.675, w * 0.01, i % 2 ? '#d4607a' : '#f0c14a');
+  }
+  ctx.fillStyle = '#6b3a2c';
+  ctx.fillRect(w * 0.18, h * 0.22, w * 0.03, h * 0.12);
+  fillEllipse(ctx, w * 0.195, h * 0.16, w * 0.028, h * 0.02, 'rgba(90,90,90,0.28)');
+  ctx.fillStyle = '#f2c56a';
+  ctx.globalAlpha = 0.35;
+  ctx.fillRect(w * 0.385, h * 0.545, w * 0.04, h * 0.07);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#5a3828';
+  ctx.font = `700 ${Math.max(12, w * 0.02)}px Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('WICK OVEN', w * 0.5, h * 0.4);
   paintCobbleField(ctx, 0, h * 0.78, w, h * 0.22, '#b9a48c', seed + 9);
   ctx.fillStyle = '#d8c4aa';
   ctx.fillRect(w * 0.3, h * 0.76, w * 0.28, h * 0.035);
@@ -82,6 +98,17 @@ function paintSaltglassPier(ctx, w, h, time, seed) {
   fillCircle(ctx, w * 0.78, h * 0.38, Math.min(w, h) * 0.06, '#fff6df');
   fillEllipse(ctx, w * 0.18, h * 0.48, w * 0.16, h * 0.05, '#8fb4a4');
   fillEllipse(ctx, w * 0.4, h * 0.5, w * 0.2, h * 0.04, '#7aa898');
+  fillEllipse(ctx, w * 0.62, h * 0.46, w * 0.12, h * 0.03, 'rgba(255,255,255,0.35)');
+  fillPoly(ctx, [
+    [w * 0.08, h * 0.5],
+    [w * 0.14, h * 0.4],
+    [w * 0.2, h * 0.5],
+  ], '#f4efe4', 0);
+  fillPoly(ctx, [
+    [w * 0.9, h * 0.5],
+    [w * 0.95, h * 0.42],
+    [w * 1.0, h * 0.5],
+  ], '#e7e2d4', 0);
   paintWaterBands(ctx, 0, h * 0.52, w, h * 0.2, time, '#5f9eaa', '#1d4e5c');
   paintWoodPlanks(ctx, 0, h * 0.68, w, h * 0.32, '#a87848', seed + 4, true);
   ctx.fillStyle = '#6b4a2c';
@@ -95,6 +122,21 @@ function paintSaltglassPier(ctx, w, h, time, seed) {
   ctx.moveTo(w * 0.12, h * 0.62);
   ctx.lineTo(w * 0.9, h * 0.64);
   ctx.stroke();
+  ctx.strokeStyle = 'rgba(230, 214, 180, 0.7)';
+  ctx.lineWidth = 1.2;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.moveTo(w * 0.4, h * (0.42 + i * 0.02));
+    ctx.quadraticCurveTo(w * 0.5, h * (0.5 + i * 0.015), w * 0.58, h * (0.44 + i * 0.02));
+    ctx.stroke();
+  }
+  for (const x of [0.12, 0.4, 0.58, 0.88]) {
+    fillEllipse(ctx, w * x, h * 0.6, w * 0.03, h * 0.012, 'rgba(20, 50, 60, 0.28)');
+  }
+  ctx.fillStyle = '#4a3018';
+  ctx.font = `700 ${Math.max(12, w * 0.02)}px Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('BERTH', w * 0.48, h * 0.64);
 }
 
 function paintGlasshouse(ctx, w, h, seed) {
@@ -129,10 +171,18 @@ function paintGlasshouse(ctx, w, h, seed) {
     ctx.lineTo(w * 0.92, y);
     ctx.stroke();
   }
-  paintCobbleField(ctx, w * 0.38, h * 0.7, w * 0.24, h * 0.28, '#d5d0c4', seed + 6);
+  paintCobbleField(ctx, w * 0.1, h * 0.78, w * 0.8, h * 0.2, '#cfc8b8', seed + 6);
+  ctx.fillStyle = '#6d8a62';
+  ctx.fillRect(w * 0.12, h * 0.8, w * 0.22, h * 0.08);
+  ctx.fillRect(w * 0.66, h * 0.8, w * 0.22, h * 0.08);
   ctx.fillStyle = '#8d6a48';
-  ctx.fillRect(w * 0.1, h * 0.72, w * 0.16, h * 0.02);
-  ctx.fillRect(w * 0.74, h * 0.7, w * 0.14, h * 0.02);
+  ctx.fillRect(w * 0.1, h * 0.46, w * 0.8, h * 0.012);
+  ctx.fillRect(w * 0.1, h * 0.64, w * 0.8, h * 0.012);
+  const speck = mulberry32(seed + 21);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  for (let i = 0; i < 40; i++) {
+    ctx.fillRect(w * (0.1 + speck() * 0.8), h * (0.12 + speck() * 0.7), 2, 2);
+  }
 }
 
 function paintTwoWickMarket(ctx, w, h, time, seed) {
@@ -165,6 +215,14 @@ function paintTwoWickMarket(ctx, w, h, time, seed) {
   ctx.lineTo(w, h * 0.56);
   ctx.lineTo(0, h * 0.56);
   ctx.fill();
+  for (let i = 0; i < 5; i++) {
+    const x = w * (0.03 + i * 0.2);
+    ctx.fillStyle = i % 2 === 0 ? '#3a2420' : '#4a2c24';
+    ctx.fillRect(x, h * 0.52, w * 0.16, h * 0.16);
+    ctx.fillStyle = '#f0b56a';
+    ctx.fillRect(x + w * 0.03, h * 0.56, w * 0.03, h * 0.035);
+    ctx.fillRect(x + w * 0.09, h * 0.56, w * 0.03, h * 0.035);
+  }
   paintCobbleField(ctx, 0, h * 0.7, w, h * 0.3, '#3a2a24', seed + 11);
   for (const pool of [0.28, 0.7]) {
     const glow = ctx.createRadialGradient(w * pool, h * 0.78, 8, w * pool, h * 0.78, w * 0.16);
@@ -217,4 +275,18 @@ function paintBellcourt(ctx, w, h, seed) {
   paintCobbleField(ctx, 0, h * 0.74, w, h * 0.26, '#b7a48e', seed + 8);
   ctx.fillStyle = '#3d6e78';
   fillEllipse(ctx, w * 0.66, h * 0.7, w * 0.08, h * 0.02);
+  ctx.fillStyle = '#8a6848';
+  ctx.fillRect(w * 0.08, h * 0.72, w * 0.12, h * 0.018);
+  ctx.fillRect(w * 0.84, h * 0.73, w * 0.1, h * 0.016);
+  ctx.fillStyle = '#6d5438';
+  ctx.fillRect(w * 0.1, h * 0.7, w * 0.012, h * 0.03);
+  ctx.fillRect(w * 0.18, h * 0.7, w * 0.012, h * 0.03);
+  ctx.fillRect(w * 0.86, h * 0.71, w * 0.01, h * 0.028);
+  ctx.fillRect(w * 0.93, h * 0.71, w * 0.01, h * 0.028);
+  for (let i = 0; i < 6; i++) {
+    const x = w * (0.24 + (i % 3) * 0.05);
+    const y = h * (0.18 + Math.floor(i / 3) * 0.08);
+    ctx.fillStyle = i % 2 === 0 ? '#f2c56a' : '#2a3344';
+    ctx.fillRect(x, y, w * 0.02, h * 0.03);
+  }
 }

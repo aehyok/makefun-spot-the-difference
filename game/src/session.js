@@ -47,6 +47,7 @@ export function countDifferencesRemaining(session) {
 export function markDifferenceFound(session, diff, now) {
   if (session.phase !== 'play' || session.found.has(diff.id)) return 0;
   session.found.add(diff.id);
+  session.findAt[diff.id] = now;
   session.combo += 1;
   if (session.combo > session.bestCombo) session.bestCombo = session.combo;
   const points = findPoints(session.combo, session.sceneIndex);
@@ -81,7 +82,7 @@ export function useHintOnUnfoundDifference(session, now) {
   return true;
 }
 
-export function applyMissPenalty(session, now) {
+export function applyMissPenalty(session, now, nx, ny) {
   if (session.phase !== 'play') return;
   session.combo = 0;
   session.misses += 1;
@@ -90,7 +91,11 @@ export function applyMissPenalty(session, now) {
   session.remainMs = Math.max(0, session.remainMs - MISS_TIME_PENALTY_MS);
   session.note = 'Miss — combo lost, oil spilled';
   session.noteUntil = now + 900;
-  session.missUntil = now + 240;
+  session.missUntil = now + 420;
+  if (nx != null && ny != null) {
+    session.missMarks.push({ x: nx, y: ny, at: now });
+    if (session.missMarks.length > 8) session.missMarks.shift();
+  }
   if (session.remainMs <= 0) {
     session.remainMs = 0;
     session.phase = 'fail';
@@ -211,6 +216,8 @@ export function beginScene(session) {
   session.note = '';
   session.noteUntil = 0;
   session.missUntil = 0;
+  session.findAt = {};
+  session.missMarks = [];
   session.cardUntil = 0;
   session.clearingUntil = 0;
 }
@@ -243,6 +250,8 @@ function blankSession() {
     note: '',
     noteUntil: 0,
     missUntil: 0,
+    findAt: {},
+    missMarks: [],
     seed: 1,
     frozen: false,
     paintTime: 0,
@@ -261,7 +270,11 @@ function placeShotMidHunt(session, shot) {
   const room = Math.max(0, scene.differences.length - 2);
   const want = shot.found == null ? Math.min(3, room) : shot.found;
   const markCount = clampNumber(want, 0, room);
-  for (let i = 0; i < markCount; i++) session.found.add(scene.differences[i].id);
+  for (let i = 0; i < markCount; i++) {
+    const id = scene.differences[i].id;
+    session.found.add(id);
+    session.findAt[id] = 0;
+  }
   const full = scene.seconds * 1000;
   session.remainMs = shot.time == null ? Math.round(full * 0.62) : Math.max(0, shot.time * 1000);
   session.score = 420 + session.sceneIndex * 460 + markCount * 160;
