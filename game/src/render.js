@@ -38,6 +38,7 @@ function paintLantern(canvas, session, side, now) {
   paintGrain(ctx, w, h, decorSeedFor(scene.seed, session.seed || 1) + 17, 150, 0.09);
   paintVignette(ctx, w, h);
   const hintId = hintIsShowing(session, now) ? session.hintId : null;
-  paintAllMarkers(ctx, w, h, scene, session, time, now, hintId);
+  const celebrate = session.phase === 'clearing' || session.phase === 'clear';
+  paintAllMarkers(ctx, w, h, scene, session, time, now, hintId, celebrate);
   ctx.restore();
 }

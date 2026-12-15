@@ -63,16 +63,24 @@ export function createWickAudio() {
       if (silent(session)) return;
       const ctx = audioContext();
       if (!ctx) return;
-      const root = 520 + Math.min(combo, 8) * 28;
-      tone(root, ctx.currentTime, 0.14, 'triangle', 0.07);
-      tone(root * 1.25, ctx.currentTime + 0.07, 0.18, 'sine', 0.05);
+      const root = 494 + Math.min(combo, 8) * 32;
+      tone(root, ctx.currentTime, 0.12, 'triangle', 0.06);
+      tone(root * 1.25, ctx.currentTime + 0.07, 0.16, 'sine', 0.045);
+      tone(root * 1.5, ctx.currentTime + 0.14, 0.18, 'sine', 0.03 + Math.min(combo, 6) * 0.004);
     },
     playMiss(session) {
       if (silent(session)) return;
       const ctx = audioContext();
       if (!ctx) return;
-      burstNoise(ctx.currentTime, 0.12, 0.08);
-      tone(140, ctx.currentTime, 0.16, 'sine', 0.06);
+      burstNoise(ctx.currentTime, 0.09, 0.035);
+      tone(150, ctx.currentTime, 0.14, 'sine', 0.05);
+      tone(96, ctx.currentTime + 0.05, 0.18, 'triangle', 0.04);
+    },
+    playTick(session) {
+      if (silent(session)) return;
+      const ctx = audioContext();
+      if (!ctx) return;
+      tone(740, ctx.currentTime, 0.045, 'sine', 0.028);
     },
     playHint(session) {
       if (silent(session)) return;

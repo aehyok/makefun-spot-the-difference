@@ -240,6 +240,7 @@ function drawBasket(ctx, s, prop) {
 function drawLantern(ctx, s, prop, time) {
   const glass = prop.glass || '#f2b14a';
   const flicker = 0.75 + Math.sin(time * 4 + s) * 0.25;
+  ctx.translate(Math.sin(time * 1.5 + (prop.x || 0) * 8) * s * 0.005, 0);
   ctx.strokeStyle = '#2a2118';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -267,6 +268,10 @@ function drawLantern(ctx, s, prop, time) {
   ctx.beginPath();
   ctx.moveTo(-s * 0.006, -s * 0.02);
   ctx.lineTo(-s * 0.006, s * 0.008);
+  ctx.moveTo(-s * 0.016, -s * 0.01);
+  ctx.lineTo(s * 0.016, -s * 0.01);
+  ctx.moveTo(-s * 0.016, s * 0.006);
+  ctx.lineTo(s * 0.016, s * 0.006);
   ctx.stroke();
   fillPoly(ctx, [
     [-s * 0.012, s * 0.016],
@@ -486,6 +491,14 @@ function drawStall(ctx, s, prop) {
     fillCircle(ctx, 0, s * 0.042, s * 0.02, prop.bundle);
     fillCircle(ctx, -s * 0.006, s * 0.036, s * 0.006, 'rgba(255,255,255,0.55)');
   }
+  ctx.strokeStyle = 'rgba(90, 52, 28, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.133, s * 0.01);
+  ctx.lineTo(-s * 0.128, s * 0.12);
+  ctx.moveTo(s * 0.128, -s * 0.01);
+  ctx.lineTo(s * 0.133, s * 0.1);
+  ctx.stroke();
 }
 
 function drawBanner(ctx, s, prop) {
@@ -557,7 +570,8 @@ function drawSkewers(ctx, s, prop) {
   }
 }
 
-function drawHanging(ctx, s, prop) {
+function drawHanging(ctx, s, prop, time) {
+  ctx.translate(Math.sin((time || 0) * 1.7 + (prop.x || 0) * 9) * s * 0.005, 0);
   ctx.strokeStyle = '#2a2118';
   ctx.lineWidth = 1.4;
   ctx.beginPath();
@@ -765,6 +779,7 @@ function drawBush(ctx, s, prop) {
   fillEllipse(ctx, -s * 0.02, 0, s * 0.03, s * 0.02, tint);
   fillEllipse(ctx, s * 0.02, s * 0.004, s * 0.028, s * 0.018, '#346838');
   fillEllipse(ctx, 0, -s * 0.012, s * 0.026, s * 0.018, '#4d8a4a');
+  fillEllipse(ctx, s * 0.008, -s * 0.02, s * 0.014, s * 0.01, '#5a9454');
 }
 
 function drawDoormat(ctx, s) {

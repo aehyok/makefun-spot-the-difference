@@ -78,6 +78,38 @@ export function radialFill(ctx, x, y, r0, r1, stops) {
   return gradient;
 }
 
+export function paintSoftCloud(ctx, x, y, scale, rgb) {
+  const tint = rgb || '255, 252, 248';
+  const puffs = [[-26, 8, 18, 0.42], [0, 0, 26, 0.62], [24, 7, 16, 0.4], [-6, 12, 14, 0.28]];
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale * 0.72);
+  for (const [px, py, radius, alpha] of puffs) {
+    const glow = ctx.createRadialGradient(px, py - 2, radius * 0.15, px, py, radius);
+    glow.addColorStop(0, `rgba(${tint}, ${alpha})`);
+    glow.addColorStop(1, `rgba(${tint}, 0)`);
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(px, py, radius, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function paintFarBird(ctx, x, y, size, face) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(face || 1, 1);
+  ctx.fillStyle = 'rgba(42, 34, 30, 0.8)';
+  ctx.beginPath();
+  ctx.moveTo(-size, 0);
+  ctx.quadraticCurveTo(-size * 0.35, -size * 0.95, 0, -size * 0.06);
+  ctx.quadraticCurveTo(size * 0.35, -size * 0.95, size, 0);
+  ctx.quadraticCurveTo(0, size * 0.16, -size, 0);
+  ctx.fill();
+  ctx.restore();
+}
+
 const AIRBORNE = new Set([
   'lantern', 'bird', 'butterfly', 'pennant', 'banner', 'hanging', 'steam',
   'crack', 'tag', 'flock', 'bunting', 'windowlight', 'clock', 'signboard', 'net', 'reflect',
@@ -226,6 +258,16 @@ export function paintWaterBands(ctx, x, y, w, h, time, top, bottom) {
     const spark = 0.18 + Math.sin(time * 2.2 + i) * 0.12;
     ctx.fillStyle = `rgba(255, 255, 255, ${spark})`;
     ctx.fillRect(gx, gy, 2, 2);
+  }
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+  ctx.lineWidth = 1.1;
+  for (let i = 0; i < 4; i++) {
+    const rx = x + w * (0.16 + i * 0.2);
+    const ry = y + h * (0.32 + (i % 2) * 0.3);
+    const bob = Math.sin(time * 1.3 + i) * 2;
+    ctx.beginPath();
+    ctx.ellipse(rx, ry + bob, 12 + i * 3, 3.5, 0, 0.15, Math.PI - 0.15);
+    ctx.stroke();
   }
   ctx.restore();
 }

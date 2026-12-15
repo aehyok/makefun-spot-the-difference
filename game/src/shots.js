@@ -12,6 +12,7 @@ export function readShotQuery(search) {
     found: params.has('found') ? wholeNumber(params.get('found'), 0) : null,
     time: params.has('time') ? finiteNumber(params.get('time')) : null,
     hint: params.get('hint') === '1',
+    pop: params.get('pop') === '1',
   };
 }
 

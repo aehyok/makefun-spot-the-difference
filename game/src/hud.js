@@ -84,6 +84,14 @@ export function renderHuntStatus(session) {
 }
 
 export function renderSceneOverlay(session, actions) {
+  document.querySelector('#wick-crest').hidden = session.phase !== 'title';
+  document.querySelector('#lane-preview').hidden = session.phase !== 'title';
+  const stars = document.querySelector('#card-stars');
+  stars.hidden = session.phase !== 'win';
+  if (session.phase === 'title') {
+    document.querySelector('#lane-preview').textContent = 'Dawn · Morning · Noon · Dusk · Night';
+  }
+  if (session.phase === 'win') stars.textContent = wickStars(session);
   const key = overlaySignature(session);
   if (key === overlayKey) return;
   overlayKey = key;
@@ -168,8 +176,8 @@ function overlayCopy(session) {
     const bits = [`Time bonus +${session.bankedTimeBonus}`];
     if (session.bankedPerfect) bits.push(`Perfect wick +${session.bankedPerfect}`);
     return {
-      kicker: 'The wicks agree',
-      title: scene.title,
+      kicker: scene.title,
+      title: 'Scene cleared',
       body: `${bits.join(' · ')}. Score ${session.score.toLocaleString('en-US')}.`,
       keys: 'Enter continues',
       actions: [{ label: last ? 'See both wicks agree' : 'Next scene', run: 'confirm' }],
@@ -194,4 +202,9 @@ function overlayCopy(session) {
     keys: 'Enter walks the lane again',
     actions: [{ label: 'Walk the lane again', run: 'confirm' }],
   };
+}
+
+function wickStars(session) {
+  const count = session.misses === 0 ? 3 : session.misses <= 4 ? 2 : 1;
+  return `${'★'.repeat(count)}${'☆'.repeat(3 - count)}`;
 }

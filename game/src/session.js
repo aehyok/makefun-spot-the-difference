@@ -53,8 +53,10 @@ export function markDifferenceFound(session, diff, now) {
   const points = findPoints(session.combo, session.sceneIndex);
   session.score += points;
   session.lastGain = points;
-  session.note = `+${points}`;
+  session.note = session.combo >= 2 ? `+${points}  ·  combo ×${session.combo}` : `+${points}`;
   session.noteUntil = now + 700;
+  session.gainMarks.push({ x: diff.x, y: diff.y - 0.02, text: `+${points}`, at: now });
+  if (session.gainMarks.length > 8) session.gainMarks.shift();
   if (session.hintId === diff.id) session.hintId = null;
   if (countDifferencesRemaining(session) === 0) {
     session.phase = 'clearing';
@@ -218,6 +220,8 @@ export function beginScene(session) {
   session.missUntil = 0;
   session.findAt = {};
   session.missMarks = [];
+  session.gainMarks = [];
+  session.floatLock = null;
   session.cardUntil = 0;
   session.clearingUntil = 0;
 }
@@ -252,6 +256,9 @@ function blankSession() {
     missUntil: 0,
     findAt: {},
     missMarks: [],
+    gainMarks: [],
+    floatLock: null,
+    lastTickSecond: -1,
     seed: 1,
     frozen: false,
     paintTime: 0,
@@ -289,5 +296,14 @@ function placeShotMidHunt(session, shot) {
       session.hintId = next.id;
       session.hintUntil = Number.POSITIVE_INFINITY;
     }
+  }
+  if (shot.pop && markCount > 0) {
+    const last = scene.differences[markCount - 1];
+    const points = findPoints(Math.max(1, session.combo), session.sceneIndex);
+    session.floatLock = {
+      x: last.x,
+      y: Math.max(0.08, last.y - 0.075),
+      text: `+${points}`,
+    };
   }
 }

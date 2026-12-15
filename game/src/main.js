@@ -56,6 +56,7 @@ function frameTwinwick(now) {
     if (session.phase === 'clearing' && now >= session.clearingUntil) finishSceneClear(session);
     tickSceneClock(session, dt, now);
     session.paintTime = now / 1000;
+    noteOilTick(session);
   }
   notePhaseChange();
   paintHuntFrame(now);
@@ -67,7 +68,19 @@ function paintHuntFrame(now) {
   paintBothLanterns(session, now);
 }
 
+function noteOilTick(session) {
+  if (session.phase !== 'play' || session.remainMs > 10000 || session.remainMs <= 0) {
+    session.lastTickSecond = -1;
+    return;
+  }
+  const second = Math.ceil(session.remainMs / 1000);
+  if (second === session.lastTickSecond) return;
+  session.lastTickSecond = second;
+  audio.playTick(session);
+}
+
 function syncHuntReadout(now) {
+  document.querySelector('#app').dataset.phase = session.phase;
   renderRemainCounter(session);
   renderLampClock(session, now);
   renderScoreCombo(session, now);

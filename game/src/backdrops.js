@@ -8,6 +8,8 @@ import {
   linearFill,
   paintBrickWall,
   paintCobbleField,
+  paintFarBird,
+  paintSoftCloud,
   paintWaterBands,
   paintWoodPlanks,
 } from './painter.js';
@@ -21,28 +23,26 @@ export function paintBackdrop(ctx, w, h, scene, time, decorSeed) {
 }
 
 function paintBunStreet(ctx, w, h, seed) {
-  const rand = mulberry32(seed);
   ctx.fillStyle = linearFill(ctx, 0, 0, 0, h, [
     [0, '#f6c79a'],
     [0.42, '#f8e2c4'],
     [1, '#e7d3b4'],
   ]);
   ctx.fillRect(0, 0, w, h);
-  fillCircle(ctx, w * 0.82, h * 0.16, Math.min(w, h) * 0.07, '#fff1c8');
-  fillCircle(ctx, w * 0.82, h * 0.16, Math.min(w, h) * 0.1, 'rgba(255, 236, 190, 0.35)');
-  for (let i = 0; i < 4; i++) {
-    const x = w * (0.12 + rand() * 0.7);
-    const y = h * (0.08 + rand() * 0.16);
-    fillEllipse(ctx, x, y, w * 0.08, h * 0.03, 'rgba(255,255,255,0.35)');
-  }
-  ctx.strokeStyle = 'rgba(90, 50, 40, 0.45)';
-  ctx.lineWidth = 1.4;
-  for (const [bx, by] of [[0.14, 0.12], [0.2, 0.09], [0.55, 0.1]]) {
-    ctx.beginPath();
-    ctx.moveTo(w * bx, h * by);
-    ctx.quadraticCurveTo(w * (bx + 0.014), h * (by - 0.014), w * (bx + 0.028), h * by);
-    ctx.stroke();
-  }
+  const dawn = ctx.createRadialGradient(w * 0.82, h * 0.16, 8, w * 0.82, h * 0.16, Math.min(w, h) * 0.2);
+  dawn.addColorStop(0, 'rgba(255, 244, 214, 0.95)');
+  dawn.addColorStop(0.4, 'rgba(255, 210, 160, 0.28)');
+  dawn.addColorStop(1, 'rgba(255, 210, 160, 0)');
+  ctx.fillStyle = dawn;
+  ctx.beginPath();
+  ctx.arc(w * 0.82, h * 0.16, Math.min(w, h) * 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  fillCircle(ctx, w * 0.82, h * 0.16, Math.min(w, h) * 0.045, '#fff6df');
+  paintSoftCloud(ctx, w * 0.22, h * 0.14, 0.95, '255, 236, 220');
+  paintSoftCloud(ctx, w * 0.48, h * 0.1, 0.7, '255, 244, 230');
+  paintFarBird(ctx, w * 0.14, h * 0.11, 6, 1);
+  paintFarBird(ctx, w * 0.18, h * 0.08, 4.5, 1);
+  paintFarBird(ctx, w * 0.58, h * 0.12, 5, -1);
   fillPoly(ctx, [
     [w * 0.08, h * 0.4],
     [w * 0.2, h * 0.28],
@@ -104,26 +104,47 @@ function paintSaltglassPier(ctx, w, h, time, seed) {
     [1, '#d5ebe8'],
   ]);
   ctx.fillRect(0, 0, w, h * 0.56);
-  fillCircle(ctx, w * 0.78, h * 0.22, Math.min(w, h) * 0.055, '#fff6df');
-  fillCircle(ctx, w * 0.78, h * 0.22, Math.min(w, h) * 0.09, 'rgba(255, 236, 190, 0.35)');
-  fillEllipse(ctx, w * 0.22, h * 0.16, w * 0.14, h * 0.035, 'rgba(255,255,255,0.72)');
-  fillEllipse(ctx, w * 0.38, h * 0.12, w * 0.1, h * 0.028, 'rgba(255,255,255,0.55)');
-  fillEllipse(ctx, w * 0.58, h * 0.18, w * 0.16, h * 0.03, 'rgba(255,255,255,0.5)');
-  ctx.strokeStyle = 'rgba(48, 40, 36, 0.5)';
-  ctx.lineWidth = 1.4;
-  for (const [bx, by] of [[0.1, 0.1], [0.15, 0.08], [0.46, 0.09], [0.68, 0.11]]) {
-    ctx.beginPath();
-    ctx.moveTo(w * bx, h * by);
-    ctx.quadraticCurveTo(w * (bx + 0.012), h * (by - 0.012), w * (bx + 0.024), h * by);
-    ctx.stroke();
-  }
+  const sunX = w * 0.78;
+  const sunY = h * 0.2;
+  const sunR = Math.min(w, h) * 0.042;
+  const halo = ctx.createRadialGradient(sunX, sunY, sunR * 0.2, sunX, sunY, sunR * 3.4);
+  halo.addColorStop(0, 'rgba(255, 248, 220, 0.95)');
+  halo.addColorStop(0.28, 'rgba(255, 220, 160, 0.32)');
+  halo.addColorStop(1, 'rgba(255, 210, 140, 0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, sunR * 3.4, 0, Math.PI * 2);
+  ctx.fill();
+  fillCircle(ctx, sunX, sunY, sunR, '#fff8e4');
+  fillCircle(ctx, sunX - sunR * 0.28, sunY - sunR * 0.28, sunR * 0.22, 'rgba(255,255,255,0.75)');
+  paintSoftCloud(ctx, w * 0.2, h * 0.15, 1.05);
+  paintSoftCloud(ctx, w * 0.4, h * 0.11, 0.72);
+  paintSoftCloud(ctx, w * 0.56, h * 0.18, 0.58);
+  paintFarBird(ctx, w * 0.1, h * 0.1, 6, 1);
+  paintFarBird(ctx, w * 0.145, h * 0.075, 4.5, 1);
+  paintFarBird(ctx, w * 0.46, h * 0.09, 5.5, -1);
+  paintFarBird(ctx, w * 0.64, h * 0.12, 4.5, 1);
   fillEllipse(ctx, w * 0.18, h * 0.48, w * 0.16, h * 0.05, '#7fa892');
   fillEllipse(ctx, w * 0.4, h * 0.5, w * 0.2, h * 0.04, '#6e9c8c');
   fillEllipse(ctx, w * 0.62, h * 0.46, w * 0.18, h * 0.045, '#8fb4a0');
-  ctx.fillStyle = '#d8d2c4';
-  ctx.fillRect(w * 0.55, h * 0.4, w * 0.012, h * 0.08);
-  fillCircle(ctx, w * 0.556, h * 0.395, w * 0.012, '#f2b14a');
-  fillEllipse(ctx, w * 0.62, h * 0.46, w * 0.12, h * 0.03, 'rgba(255,255,255,0.28)');
+  ctx.fillStyle = '#efeae0';
+  ctx.beginPath();
+  ctx.moveTo(w * 0.546, h * 0.48);
+  ctx.lineTo(w * 0.57, h * 0.48);
+  ctx.lineTo(w * 0.564, h * 0.4);
+  ctx.lineTo(w * 0.552, h * 0.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#b4483a';
+  ctx.fillRect(w * 0.548, h * 0.392, w * 0.02, h * 0.012);
+  const lamp = ctx.createRadialGradient(w * 0.558, h * 0.386, 1, w * 0.558, h * 0.386, w * 0.022);
+  lamp.addColorStop(0, 'rgba(255, 226, 150, 0.95)');
+  lamp.addColorStop(1, 'rgba(255, 200, 80, 0)');
+  ctx.fillStyle = lamp;
+  ctx.beginPath();
+  ctx.arc(w * 0.558, h * 0.386, w * 0.022, 0, Math.PI * 2);
+  ctx.fill();
+  fillCircle(ctx, w * 0.558, h * 0.386, w * 0.005, '#fff8e6');
   fillPoly(ctx, [
     [w * 0.08, h * 0.5],
     [w * 0.14, h * 0.4],
@@ -135,12 +156,13 @@ function paintSaltglassPier(ctx, w, h, time, seed) {
     [w * 1.0, h * 0.5],
   ], '#e7e2d4', 0);
   paintWaterBands(ctx, 0, h * 0.52, w, h * 0.2, time, '#5f9eaa', '#1d4e5c');
-  ctx.fillStyle = 'rgba(255, 236, 200, 0.32)';
-  ctx.beginPath();
-  ctx.ellipse(w * 0.86, h * 0.58, w * 0.045, h * 0.012, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(255, 248, 230, 0.4)';
-  ctx.fillRect(w * 0.84, h * 0.575, w * 0.04, h * 0.004);
+  for (let i = 0; i < 4; i++) {
+    const len = w * (0.012 + (i % 2) * 0.014);
+    ctx.globalAlpha = 0.28 + (i % 3) * 0.16;
+    ctx.fillStyle = '#fff4d4';
+    ctx.fillRect(w * 0.86 - len / 2, h * (0.548 + i * 0.016), len, Math.max(2, h * 0.005));
+  }
+  ctx.globalAlpha = 1;
   paintWoodPlanks(ctx, 0, h * 0.68, w, h * 0.32, '#a87848', seed + 4, true);
   ctx.fillStyle = '#6b4a2c';
   for (const x of [0.12, 0.4, 0.58, 0.88]) {
@@ -322,10 +344,17 @@ function paintBellcourt(ctx, w, h, seed) {
     [1, '#c8b49a'],
   ]);
   ctx.fillRect(0, 0, w, h);
-  fillCircle(ctx, w * 0.74, h * 0.4, Math.min(w, h) * 0.055, '#ffd7a8');
-  fillCircle(ctx, w * 0.74, h * 0.4, Math.min(w, h) * 0.1, 'rgba(255, 170, 110, 0.28)');
-  fillEllipse(ctx, w * 0.16, h * 0.14, w * 0.11, h * 0.026, 'rgba(255, 220, 190, 0.38)');
-  fillEllipse(ctx, w * 0.42, h * 0.1, w * 0.13, h * 0.022, 'rgba(70, 54, 78, 0.28)');
+  const dusk = ctx.createRadialGradient(w * 0.74, h * 0.22, 6, w * 0.74, h * 0.22, Math.min(w, h) * 0.16);
+  dusk.addColorStop(0, 'rgba(255, 214, 160, 0.9)');
+  dusk.addColorStop(0.45, 'rgba(255, 150, 90, 0.22)');
+  dusk.addColorStop(1, 'rgba(255, 140, 80, 0)');
+  ctx.fillStyle = dusk;
+  ctx.beginPath();
+  ctx.arc(w * 0.74, h * 0.22, Math.min(w, h) * 0.16, 0, Math.PI * 2);
+  ctx.fill();
+  fillCircle(ctx, w * 0.74, h * 0.22, Math.min(w, h) * 0.04, '#ffe0b8');
+  paintSoftCloud(ctx, w * 0.18, h * 0.12, 0.85, '255, 214, 186');
+  paintSoftCloud(ctx, w * 0.42, h * 0.09, 0.7, '186, 160, 176');
   ctx.fillStyle = '#1c2433';
   ctx.fillRect(0, h * 0.46, w, h * 0.08);
   for (let i = 0; i < 6; i++) {
